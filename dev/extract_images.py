@@ -46,8 +46,6 @@ def extract_images(pdf_path: str, output_dir: str):
         
         if image_list:
             total_pages_with_images += 1
-            page_dir = images_dir / f"page_{page_num + 1:04d}"
-            page_dir.mkdir(exist_ok=True)
             
             for img_index, img in enumerate(image_list):
                 xref = img[0]
@@ -56,17 +54,9 @@ def extract_images(pdf_path: str, output_dir: str):
                 image_bytes = base_image["image"]
                 image_ext = base_image["ext"]
                 
-                # Try to get image dimensions
-                try:
-                    width = base_image.get("width", 0)
-                    height = base_image.get("height", 0)
-                    colorspace = base_image.get("colorspace", "unknown")
-                except:
-                    width, height, colorspace = 0, 0, "unknown"
-                
-                # Generate filename
-                filename = f"img_{page_num + 1:04d}_{img_index + 1:04d}.{image_ext}"
-                filepath = page_dir / filename
+                # Generate filename: page_xxxx_oooo.img
+                filename = f"page_{page_num + 1:04d}_{img_index + 1:04d}.{image_ext}"
+                filepath = images_dir / filename
                 
                 # Save image
                 with open(filepath, "wb") as f:
@@ -74,8 +64,7 @@ def extract_images(pdf_path: str, output_dir: str):
                 
                 total_images += 1
                 
-                print(f"  Page {page_num + 1:04d}: {filename} "
-                      f"({width}x{height}, {colorspace}, {len(image_bytes):,} bytes)")
+                print(f"  {filename} ({len(image_bytes):,} bytes)")
     
     total_pages = len(doc)
     doc.close()
